@@ -1,5 +1,8 @@
 package com.escola_musica.nota_certa.api.exception;
 
+import com.escola_musica.nota_certa.api.dto.response.ApiErrorResponse;
+import com.escola_musica.nota_certa.api.dto.response.ApiValidationErrorResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,24 +17,25 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
-    public ResponseEntity<Map<String, Object>> tratarNaoEncontrado(
+    public ResponseEntity<ApiErrorResponse> tratarNaoEncontrado(
             RecursoNaoEncontradoException ex
     ) {
-        Map<String, Object> resposta = Map.of(
-                "status", HttpStatus.NOT_FOUND.value(),
-                "erro", "Not Found",
-                "mensagem", ex.getMessage()
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
         );
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(resposta);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> tratarValidacao(
+    public ResponseEntity<ApiValidationErrorResponse> tratarValidacao(
             MethodArgumentNotValidException ex
     ) {
         Map<String, String> erros = new LinkedHashMap<>();
@@ -43,99 +47,98 @@ public class GlobalExceptionHandler {
                 )
         );
 
-        Map<String, Object> resposta = Map.of(
-                "status", 400,
-                "erro", "Bad Request",
-                "mensagem", "Existem campos inválidos",
-                "erros", erros
+        ApiValidationErrorResponse resposta = new ApiValidationErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                "Existem campos inválidos",
+                erros
         );
 
         return ResponseEntity.badRequest().body(resposta);
     }
 
     @ExceptionHandler(EmailJaCadastradoException.class)
-    public ResponseEntity<Map<String, Object>> tratarEmailDuplicado(
+    public ResponseEntity<ApiErrorResponse> tratarEmailDuplicado(
             EmailJaCadastradoException ex
     ) {
-        Map<String, Object> resposta = Map.of(
-                "status", HttpStatus.CONFLICT.value(),
-                "erro", "Conflict",
-                "mensagem", ex.getMessage()
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(resposta);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, Object>> tratarIntegridadeDados(
+    public ResponseEntity<ApiErrorResponse> tratarIntegridadeDados(
             DataIntegrityViolationException ex
     ) {
-        Map<String, Object> resposta = Map.of(
-                "status", HttpStatus.CONFLICT.value(),
-                "erro", "Conflict",
-                "mensagem", "Já existe um registro com esses dados. Verifique se o e-mail já está cadastrado."
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                "Já existe um registro com esses dados. Verifique se o e-mail já está cadastrado."
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(resposta);
     }
 
     @ExceptionHandler(CodigoCursoJaCadastradoException.class)
-    public ResponseEntity<Map<String, Object>> tratarCodigoCursoJaCadastrado(
+    public ResponseEntity<ApiErrorResponse> tratarCodigoCursoJaCadastrado(
             CodigoCursoJaCadastradoException ex
     ) {
-        Map<String, Object> resposta = Map.of(
-                "status", HttpStatus.CONFLICT.value(),
-                "erro", "Conflict",
-                "mensagem", ex.getMessage()
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(resposta);
     }
 
     @ExceptionHandler(AulaConflitoException.class)
-    public ResponseEntity<Map<String, Object>> tratarAulaConflito(
+    public ResponseEntity<ApiErrorResponse> tratarAulaConflito(
             AulaConflitoException ex
     ) {
-        Map<String, Object> resposta = Map.of(
-                "status", HttpStatus.CONFLICT.value(),
-                "erro", "Conflict",
-                "mensagem", ex.getMessage()
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(resposta);
     }
 
     @ExceptionHandler(RecursoInativoException.class)
-    public ResponseEntity<Map<String, Object>> tratarRecursoInativo(
+    public ResponseEntity<ApiErrorResponse> tratarRecursoInativo(
             RecursoInativoException ex
     ) {
-        Map<String, Object> resposta = Map.of(
-                "status", HttpStatus.CONFLICT.value(),
-                "erro", "Conflict",
-                "mensagem", ex.getMessage()
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(resposta);
     }
 
     @ExceptionHandler(StatusAulaInvalidoException.class)
-    public ResponseEntity<Map<String, Object>> tratarStatusAulaInvalido(
+    public ResponseEntity<ApiErrorResponse> tratarStatusAulaInvalido(
             StatusAulaInvalidoException ex
     ) {
-        Map<String, Object> resposta = Map.of(
-                "status", HttpStatus.CONFLICT.value(),
-                "erro", "Conflict",
-                "mensagem", ex.getMessage()
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(resposta);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, Object>> tratarCorpoInvalido(
+    public ResponseEntity<ApiErrorResponse> tratarCorpoInvalido(
             HttpMessageNotReadableException ex
     ) {
-
         String mensagem = "O corpo da requisição contém dados inválidos.";
 
         Throwable causa = ex.getMostSpecificCause();
@@ -153,12 +156,25 @@ public class GlobalExceptionHandler {
                     + valoresPermitidos;
         }
 
-        Map<String, Object> resposta = Map.of(
-                "status", HttpStatus.BAD_REQUEST.value(),
-                "erro", "Bad Request",
-                "mensagem", mensagem
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                mensagem
         );
 
         return ResponseEntity.badRequest().body(resposta);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> tratarErroInterno(Exception ex) {
+        log.error("Erro interno inesperado na aplicação", ex);
+
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                "Internal Server Error",
+                "Ocorreu um erro interno inesperado. Tente novamente mais tarde."
+        );
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(resposta);
     }
 }

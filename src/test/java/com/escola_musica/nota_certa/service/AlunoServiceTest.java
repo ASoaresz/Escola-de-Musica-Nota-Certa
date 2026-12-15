@@ -3,6 +3,7 @@ package com.escola_musica.nota_certa.service;
 import com.escola_musica.nota_certa.api.dto.filter.AlunoFilterDTO;
 import com.escola_musica.nota_certa.api.dto.request.AlunoRequestDTO;
 import com.escola_musica.nota_certa.api.dto.response.AlunoResponseDTO;
+import com.escola_musica.nota_certa.api.exception.EmailJaCadastradoException;
 import com.escola_musica.nota_certa.api.exception.RecursoNaoEncontradoException;
 import com.escola_musica.nota_certa.entity.Aluno;
 import com.escola_musica.nota_certa.repository.AlunoRepository;
@@ -11,11 +12,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
-
-import com.escola_musica.nota_certa.api.exception.EmailJaCadastradoException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -25,6 +21,9 @@ import org.springframework.data.jpa.domain.Specification;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AlunoServiceTest {
@@ -46,7 +45,7 @@ class AlunoServiceTest {
                 null
         );
 
-        when(alunoRepository.existsByEmail(dto.email()))
+        when(alunoRepository.existeEmailNormalizado(dto.email()))
                 .thenReturn(false);
 
         when(alunoRepository.save(any(Aluno.class)))
@@ -66,7 +65,7 @@ class AlunoServiceTest {
         assertEquals("São Paulo", resposta.cidade());
         assertTrue(resposta.ativo());
 
-        verify(alunoRepository).existsByEmail(dto.email());
+        verify(alunoRepository).existeEmailNormalizado(dto.email());
         verify(alunoRepository).save(any(Aluno.class));
     }
 
@@ -81,7 +80,7 @@ class AlunoServiceTest {
                 null
         );
 
-        when(alunoRepository.existsByEmail(dto.email()))
+        when(alunoRepository.existeEmailNormalizado(dto.email()))
                 .thenReturn(true);
 
         assertThrows(
@@ -89,8 +88,7 @@ class AlunoServiceTest {
                 () -> alunoService.salvar(dto)
         );
 
-        verify(alunoRepository).existsByEmail(dto.email());
-
+        verify(alunoRepository).existeEmailNormalizado(dto.email());
         verify(alunoRepository, never()).save(any(Aluno.class));
     }
 
@@ -162,7 +160,7 @@ class AlunoServiceTest {
         when(alunoRepository.findById(1L))
                 .thenReturn(Optional.of(aluno));
 
-        when(alunoRepository.existsByEmail(dto.email()))
+        when(alunoRepository.existeEmailNormalizadoParaOutroAluno(dto.email(), 1L))
                 .thenReturn(false);
 
         when(alunoRepository.save(any(Aluno.class)))
@@ -179,7 +177,7 @@ class AlunoServiceTest {
         assertFalse(resposta.ativo());
 
         verify(alunoRepository).findById(1L);
-        verify(alunoRepository).existsByEmail(dto.email());
+        verify(alunoRepository).existeEmailNormalizadoParaOutroAluno(dto.email(), 1L);
         verify(alunoRepository).save(any(Aluno.class));
     }
 
@@ -206,7 +204,7 @@ class AlunoServiceTest {
         when(alunoRepository.findById(1L))
                 .thenReturn(Optional.of(aluno));
 
-        when(alunoRepository.existsByEmail(dto.email()))
+        when(alunoRepository.existeEmailNormalizadoParaOutroAluno(dto.email(), 1L))
                 .thenReturn(true);
 
         assertThrows(
@@ -215,7 +213,7 @@ class AlunoServiceTest {
         );
 
         verify(alunoRepository).findById(1L);
-        verify(alunoRepository).existsByEmail(dto.email());
+        verify(alunoRepository).existeEmailNormalizadoParaOutroAluno(dto.email(), 1L);
         verify(alunoRepository, never()).save(any(Aluno.class));
     }
 
@@ -242,6 +240,9 @@ class AlunoServiceTest {
         when(alunoRepository.findById(1L))
                 .thenReturn(Optional.of(aluno));
 
+        when(alunoRepository.existeEmailNormalizadoParaOutroAluno(dto.email(), 1L))
+                .thenReturn(false);
+
         when(alunoRepository.save(any(Aluno.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -254,7 +255,7 @@ class AlunoServiceTest {
         assertEquals("Campinas", resposta.cidade());
 
         verify(alunoRepository).findById(1L);
-        verify(alunoRepository, never()).existsByEmail(anyString());
+        verify(alunoRepository).existeEmailNormalizadoParaOutroAluno(dto.email(), 1L);
         verify(alunoRepository).save(any(Aluno.class));
     }
 
@@ -294,11 +295,8 @@ class AlunoServiceTest {
         aluno.setAtivo(true);
 
         List<Aluno> alunos = List.of(aluno);
-
         Page<Aluno> pagina = new PageImpl<>(alunos);
-
         AlunoFilterDTO filtro = new AlunoFilterDTO(null, null);
-
         Pageable pageable = PageRequest.of(0, 10);
 
         when(alunoRepository.findAll(any(Specification.class), eq(pageable)))
@@ -328,9 +326,7 @@ class AlunoServiceTest {
         aluno.setAtivo(true);
 
         Page<Aluno> pagina = new PageImpl<>(List.of(aluno));
-
         AlunoFilterDTO filtro = new AlunoFilterDTO("João", null);
-
         Pageable pageable = PageRequest.of(0, 10);
 
         when(alunoRepository.findAll(any(Specification.class), eq(pageable)))
@@ -359,9 +355,7 @@ class AlunoServiceTest {
         aluno.setAtivo(true);
 
         Page<Aluno> pagina = new PageImpl<>(List.of(aluno));
-
         AlunoFilterDTO filtro = new AlunoFilterDTO(null, "São Paulo");
-
         Pageable pageable = PageRequest.of(0, 10);
 
         when(alunoRepository.findAll(any(Specification.class), eq(pageable)))
@@ -390,9 +384,7 @@ class AlunoServiceTest {
         aluno.setAtivo(true);
 
         Page<Aluno> pagina = new PageImpl<>(List.of(aluno));
-
         AlunoFilterDTO filtro = new AlunoFilterDTO("João", "São Paulo");
-
         Pageable pageable = PageRequest.of(0, 10);
 
         when(alunoRepository.findAll(any(Specification.class), eq(pageable)))

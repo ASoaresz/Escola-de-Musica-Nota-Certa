@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,35 +26,34 @@ public class AlunoController {
     }
 
     @GetMapping
-    public Page<AlunoResponseDTO> listar(
+    public ResponseEntity<Page<AlunoResponseDTO>> listar(
             @RequestParam(required = false) String nome,
             @RequestParam(required = false) String cidade,
             @PageableDefault(size = 20) Pageable pageable
     ) {
         AlunoFilterDTO filtro = new AlunoFilterDTO(nome, cidade);
 
-        return alunoService.listarComFiltros(filtro, pageable);
+        return ResponseEntity.ok(alunoService.listarComFiltros(filtro, pageable));
     }
 
     @GetMapping("/{id}")
-    public AlunoResponseDTO buscarPorId(@PathVariable Long id) {
-        return alunoService.buscarPorId(id);
+    public ResponseEntity<AlunoResponseDTO> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(alunoService.buscarPorId(id));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public AlunoResponseDTO salvar(
+    public ResponseEntity<AlunoResponseDTO> salvar(
             @Valid @RequestBody AlunoRequestDTO dto
     ) {
-        return alunoService.salvar(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(alunoService.salvar(dto));
     }
 
     @PutMapping("/{id}")
-    public AlunoResponseDTO atualizar(
+    public ResponseEntity<AlunoResponseDTO> atualizar(
             @PathVariable Long id,
             @Validated({Default.class, AtualizarAluno.class})
             @RequestBody AlunoRequestDTO dto
     ) {
-        return alunoService.atualizar(id, dto);
+        return ResponseEntity.ok(alunoService.atualizar(id, dto));
     }
 }

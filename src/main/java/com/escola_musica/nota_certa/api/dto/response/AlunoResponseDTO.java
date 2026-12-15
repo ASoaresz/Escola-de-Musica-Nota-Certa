@@ -9,7 +9,7 @@ public record AlunoResponseDTO(
         String telefone,
         String cidade,
         LocalDateTime dataCadastro,
-        Boolean ativo
+        boolean ativo
 ) {
 }
 

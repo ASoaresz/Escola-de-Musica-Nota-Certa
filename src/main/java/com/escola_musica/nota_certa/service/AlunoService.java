@@ -7,7 +7,6 @@ import com.escola_musica.nota_certa.api.exception.RecursoNaoEncontradoException;
 import com.escola_musica.nota_certa.entity.Aluno;
 import com.escola_musica.nota_certa.repository.AlunoRepository;
 import com.escola_musica.nota_certa.repository.specification.AlunoSpecification;
-import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -56,7 +55,7 @@ public class AlunoService {
 
     public AlunoResponseDTO salvar(AlunoRequestDTO dto) {
 
-        if (alunoRepository.existsByEmail(dto.email())) {
+        if (alunoRepository.existeEmailNormalizado(dto.email())) {
             throw new EmailJaCadastradoException(
                     "Já existe um aluno cadastrado com o e-mail: " + dto.email()
             );
@@ -85,9 +84,7 @@ public class AlunoService {
                         )
                 );
 
-        if (!aluno.getEmail().equalsIgnoreCase(dto.email())
-                && alunoRepository.existsByEmail(dto.email())) {
-
+        if (alunoRepository.existeEmailNormalizadoParaOutroAluno(dto.email(), id)) {
             throw new EmailJaCadastradoException(
                     "Já existe um aluno cadastrado com o e-mail: " + dto.email()
             );
@@ -112,7 +109,7 @@ public class AlunoService {
                 aluno.getTelefone(),
                 aluno.getCidade(),
                 aluno.getDataCadastro(),
-                aluno.getAtivo()
+                aluno.isAtivo()
         );
     }
 }

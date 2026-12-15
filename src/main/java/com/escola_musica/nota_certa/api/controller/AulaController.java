@@ -8,19 +8,20 @@ import com.escola_musica.nota_certa.enums.Modalidade;
 import com.escola_musica.nota_certa.enums.StatusAula;
 import com.escola_musica.nota_certa.service.AulaService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/aulas")
-
 public class AulaController {
+
     private final AulaService aulaService;
 
     public AulaController(AulaService aulaService) {
@@ -28,13 +29,12 @@ public class AulaController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public AulaResponseDTO salvar(@Valid @RequestBody AulaRequestDTO dto) {
-        return aulaService.salvar(dto);
+    public ResponseEntity<AulaResponseDTO> salvar(@Valid @RequestBody AulaRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(aulaService.salvar(dto));
     }
 
     @GetMapping
-    public Page<AulaResponseDTO> listarComFiltros(
+    public ResponseEntity<Page<AulaResponseDTO>> listarComFiltros(
             @RequestParam(required = false) StatusAula status,
             @RequestParam(required = false) Modalidade modalidade,
             @RequestParam(required = false) Long alunoId,
@@ -51,19 +51,19 @@ public class AulaController {
                 status, modalidade, alunoId, cursoId, dataInicio, dataFim
         );
 
-        return aulaService.listarComFiltros(filtro, pageable);
+        return ResponseEntity.ok(aulaService.listarComFiltros(filtro, pageable));
     }
 
     @GetMapping("/{id}")
-    public AulaResponseDTO buscarPorId(@PathVariable Long id) {
-        return aulaService.buscarPorId(id);
+    public ResponseEntity<AulaResponseDTO> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(aulaService.buscarPorId(id));
     }
 
     @PatchMapping("/{id}/status")
-    public AulaResponseDTO atualizarStatus(
+    public ResponseEntity<AulaResponseDTO> atualizarStatus(
             @PathVariable Long id,
             @Valid @RequestBody StatusAulaRequestDTO dto
     ) {
-        return aulaService.atualizarStatus(id, dto.status());
+        return ResponseEntity.ok(aulaService.atualizarStatus(id, dto.status()));
     }
 }

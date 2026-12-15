@@ -19,8 +19,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class AulaService {
 
     private final AulaRepository aulaRepository;
@@ -112,6 +114,7 @@ public class AulaService {
         return paraResponse(aula);
     }
 
+    @Transactional
     public AulaResponseDTO salvar(AulaRequestDTO dto) {
 
         Aluno aluno = alunoRepository.findById(dto.alunoId())
@@ -128,7 +131,7 @@ public class AulaService {
                         )
                 );
 
-        if (Boolean.FALSE.equals(aluno.getAtivo())) {
+        if (!aluno.isAtivo()) {
             throw new RecursoInativoException(
                     "Não é possível agendar aula para um aluno inativo"
             );
@@ -165,7 +168,7 @@ public class AulaService {
         return paraResponse(aulaSalva);
     }
 
-
+    @Transactional
     public AulaResponseDTO atualizarStatus(Long id, StatusAula novoStatus) {
 
         Aula aula = aulaRepository.findById(id)

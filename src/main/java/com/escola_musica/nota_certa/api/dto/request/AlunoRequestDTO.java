@@ -3,6 +3,8 @@ package com.escola_musica.nota_certa.api.dto.request;
 import com.escola_musica.nota_certa.api.validation.AtualizarAluno;
 import jakarta.validation.constraints.*;
 
+import java.util.Locale;
+
 public record AlunoRequestDTO(
 
         @NotBlank(message = "O nome é obrigatório")
@@ -27,5 +29,10 @@ public record AlunoRequestDTO(
                 groups = AtualizarAluno.class
         )
         Boolean ativo
+
+
 ) {
+        public AlunoRequestDTO {
+                email = email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+        }
 }

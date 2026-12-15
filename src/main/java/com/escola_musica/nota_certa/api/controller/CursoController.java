@@ -6,14 +6,13 @@ import com.escola_musica.nota_certa.api.dto.response.CursoResponseDTO;
 import com.escola_musica.nota_certa.api.validation.AtualizarCurso;
 import com.escola_musica.nota_certa.enums.Instrumento;
 import com.escola_musica.nota_certa.service.CursoService;
-
 import jakarta.validation.Valid;
 import jakarta.validation.groups.Default;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,35 +27,34 @@ public class CursoController {
     }
 
     @GetMapping
-    public Page<CursoResponseDTO> listar(
+    public ResponseEntity<Page<CursoResponseDTO>> listar(
             @RequestParam(required = false) String nome,
             @RequestParam(required = false) Instrumento instrumento,
             @PageableDefault(size = 20) Pageable pageable
     ) {
         CursoFilterDTO filtro = new CursoFilterDTO(nome, instrumento);
 
-        return cursoService.listarComFiltros(filtro, pageable);
+        return ResponseEntity.ok(cursoService.listarComFiltros(filtro, pageable));
     }
 
     @GetMapping("/{id}")
-    public CursoResponseDTO buscarPorId(@PathVariable Long id) {
-        return cursoService.buscarPorId(id);
+    public ResponseEntity<CursoResponseDTO> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(cursoService.buscarPorId(id));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public CursoResponseDTO salvar(
+    public ResponseEntity<CursoResponseDTO> salvar(
             @Valid @RequestBody CursoRequestDTO dto
     ) {
-        return cursoService.salvar(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(cursoService.salvar(dto));
     }
 
     @PutMapping("/{id}")
-    public CursoResponseDTO atualizar(
+    public ResponseEntity<CursoResponseDTO> atualizar(
             @PathVariable Long id,
             @Validated({Default.class, AtualizarCurso.class})
             @RequestBody CursoRequestDTO dto
     ) {
-        return cursoService.atualizar(id, dto);
+        return ResponseEntity.ok(cursoService.atualizar(id, dto));
     }
 }

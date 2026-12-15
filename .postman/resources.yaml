@@ -2,8 +2,9 @@
 workspace:
   id: 0ec3d836-6b2e-4b3a-8c2c-4be5681adc26
 
-# All resources in the `postman/` folder are automatically registered in Local View.
-# Point to additional files outside the `postman/` folder to register them individually. Example:
-#localResources:
-#  collections:
-#    - ../tests/E2E Test Collection/
+localResources:
+  specs:
+    - ../postman/specs/Nota Certa API/Nota Certa API.json
+resourceNameMappings:
+  specs:
+    - ../postman/specs/Nota Certa API/Nota Certa API.json: Nota Certa API
