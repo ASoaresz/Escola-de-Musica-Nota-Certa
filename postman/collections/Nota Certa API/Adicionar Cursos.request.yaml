@@ -1,17 +1,12 @@
 $kind: http-request
-url: http://localhost:8080/cursos
+name: Adicionar Cursos
+url: '{{baseUrl}}/cursos'
 method: POST
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
 body:
   type: json
-  content: "{\r
-
-    \    \"codigo\": \"VIO007\",\r
-
-    \    \"nome\": \"Violão Básico\",\r
-
-    \    \"instrumento\": \"VIOLAO\",\r
-
-    \    \"precoPadrao\": 189.00\r
-
-    }"
+  content: "{\n  \"codigo\": \"VIO007\",\n  \"nome\": \"Violão Básico\",\n  \"instrumento\": \"VIOLAO\",\n  \"precoPadrao\": 189.0\n}"
 order: 6000

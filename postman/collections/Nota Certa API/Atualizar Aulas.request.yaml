@@ -1,5 +1,12 @@
 $kind: http-request
-description: ""
-url: ""
-method: GET
+name: Atualizar Aulas
+url: '{{baseUrl}}/aulas/{{aulaId}}/status'
+method: PATCH
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: "{\n  \"status\": \"REALIZADA\"\n}"
 order: 4509

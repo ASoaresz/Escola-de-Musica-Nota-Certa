@@ -1,20 +1,12 @@
 $kind: http-request
-description: ""
-url: http://localhost:8080/cursos/2
+name: Atualizar Cursos
+url: '{{baseUrl}}/cursos/{{cursoId}}'
 method: PUT
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
 body:
   type: json
-  content: "{\r
-
-    \    \"codigo\": \"BAO001\",\r
-
-    \    \"nome\": \"Bateria Intermediário\",\r
-
-    \    \"instrumento\": \"BATERIA\",\r
-
-    \    \"precoPadrao\": 280.00,\r
-
-    \    \"ativo\": false\r
-
-    }"
+  content: "{\n  \"codigo\": \"VIO007\",\n  \"nome\": \"Violão Básico Atualizado\",\n  \"instrumento\": \"VIOLAO\",\n  \"precoPadrao\": 199.0,\n  \"ativo\": true\n}"
 order: 7000

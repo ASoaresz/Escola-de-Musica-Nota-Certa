@@ -1,0 +1,13 @@
+$kind: http-request
+name: Login Usuários
+url: '{{baseUrl}}/auth/login'
+method: POST
+description: Login público. O script salva accessToken na variável token do ambiente ativo.
+body:
+  type: json
+  content: "{\n  \"email\": \"{{emailLogin}}\",\n  \"senha\": \"{{senhaLogin}}\"\n}"
+scripts:
+- type: afterResponse
+  code: "pm.test(\"Login realizado com sucesso\", function () {\n    pm.response.to.have.status(200);\n});\n\nconst resposta = pm.response.json();\npm.expect(resposta.accessToken).to.be.a(\"string\").and.not.empty;\npm.environment.set(\"token\", resposta.accessToken);"
+  language: text/javascript
+order: 9000

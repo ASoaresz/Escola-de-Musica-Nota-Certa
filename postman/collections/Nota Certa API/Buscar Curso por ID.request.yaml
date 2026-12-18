@@ -1,0 +1,9 @@
+$kind: http-request
+name: Buscar Curso por ID
+url: '{{baseUrl}}/cursos/{{cursoId}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+order: 5500

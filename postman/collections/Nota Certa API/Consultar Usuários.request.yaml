@@ -1,0 +1,10 @@
+$kind: http-request
+name: Consultar Usuários
+url: '{{baseUrl}}/auth/me'
+method: GET
+description: Consulta os dados do usuário autenticado.
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+order: 10000

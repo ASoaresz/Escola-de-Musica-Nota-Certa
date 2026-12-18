@@ -1,17 +1,12 @@
 $kind: http-request
-url: http://localhost:8080/alunos
+name: Adicionar Alunos
+url: '{{baseUrl}}/alunos'
 method: POST
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
 body:
   type: json
-  content: "{\r
-
-    \  \"nome\": \"Teste3\",\r
-
-    \  \"email\": \"teste3@email.com\",\r
-
-    \  \"telefone\": \"11952254322\",\r
-
-    \  \"cidade\": \"Bahia\"\r
-
-    }"
+  content: "{\n  \"nome\": \"Aluno de Teste\",\n  \"email\": \"aluno.teste@notacerta.com\",\n  \"telefone\": \"11999998888\",\n  \"cidade\": \"São Paulo\"\n}"
 order: 2000

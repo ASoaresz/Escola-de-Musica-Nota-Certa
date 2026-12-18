@@ -1,0 +1,13 @@
+$kind: http-request
+name: Alterar Senha
+url: '{{baseUrl}}/auth/senha'
+method: PATCH
+description: Altera a senha do usuário autenticado. A nova senha deve ter pelo menos 8 caracteres, letra e número.
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: "{\n  \"senhaAtual\": \"{{senhaAtual}}\",\n  \"novaSenha\": \"{{novaSenha}}\"\n}"
+order: 11000

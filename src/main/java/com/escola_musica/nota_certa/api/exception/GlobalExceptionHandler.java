@@ -7,6 +7,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -77,7 +79,7 @@ public class GlobalExceptionHandler {
         ApiErrorResponse resposta = new ApiErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 "Conflict",
-                "Já existe um registro com esses dados. Verifique se o e-mail já está cadastrado."
+                "Não foi possível concluir a operação devido a uma restrição dos dados informados."
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(resposta);
@@ -165,6 +167,47 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(resposta);
     }
 
+
+    @ExceptionHandler(SenhaAtualIncorretaException.class)
+    public ResponseEntity<ApiErrorResponse> tratarSenhaAtualIncorreta(
+            SenhaAtualIncorretaException ex
+    ) {
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                ex.getMessage()
+        );
+
+        return ResponseEntity.badRequest().body(resposta);
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ApiErrorResponse> tratarCredenciaisInvalidas(
+            BadCredentialsException ex
+    ) {
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Unauthorized",
+                "E-mail ou senha inválidos."
+        );
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(resposta);
+    }
+
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiErrorResponse> tratarArgumentoInvalido(
+            IllegalArgumentException ex
+    ) {
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                ex.getMessage()
+        );
+
+        return ResponseEntity.badRequest().body(resposta);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> tratarErroInterno(Exception ex) {
         log.error("Erro interno inesperado na aplicação", ex);
@@ -176,5 +219,18 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(resposta);
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ApiErrorResponse> tratarUsuarioInativo(
+            DisabledException ex
+    ) {
+        ApiErrorResponse resposta = new ApiErrorResponse(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Unauthorized",
+                "E-mail ou senha inválidos."
+        );
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(resposta);
     }
 }

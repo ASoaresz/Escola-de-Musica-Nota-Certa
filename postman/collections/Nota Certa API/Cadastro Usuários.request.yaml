@@ -1,0 +1,9 @@
+$kind: http-request
+name: Cadastro Usuários
+url: '{{baseUrl}}/auth/registro'
+method: POST
+description: Cadastro público. Não exige token.
+body:
+  type: json
+  content: "{\n  \"nome\": \"Novo Usuário\",\n  \"email\": \"novo.usuario@notacerta.com\",\n  \"senha\": \"Senha123\"\n}"
+order: 8000

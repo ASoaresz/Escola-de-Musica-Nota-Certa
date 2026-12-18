@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Environment variables and secrets ###
+.env
+.env.*
+!.env.example
+
+### Postman ###
+/postman/environments/Local - Nota Certa API.environment.yaml

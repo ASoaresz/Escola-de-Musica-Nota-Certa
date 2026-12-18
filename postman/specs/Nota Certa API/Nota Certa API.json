@@ -2,78 +2,253 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Nota Certa API",
-    "version": "1.0.0",
-    "description": ""
+    "version": "1.1.0",
+    "description": "API REST da Escola de Música Nota Certa. As rotas de alunos, cursos e aulas exigem autenticação Bearer JWT. Apenas registro e login são públicos."
   },
   "servers": [
     {
       "url": "http://localhost:8080"
-    },
-    {
-      "url": ""
     }
   ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
   "paths": {
-    "/alunos": {
-      "get": {
-        "summary": "Listar Alunos",
-        "parameters": [
-          {
-            "name": "size",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            },
-            "example": 500
-          }
-        ],
-        "responses": {}
-      },
+    "/auth/registro": {
       "post": {
-        "summary": "Adicionar Alunos",
-        "responses": {},
+        "summary": "Cadastrar usuário",
+        "description": "Rota pública.",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
+                "required": [
+                  "nome",
+                  "email",
+                  "senha"
+                ],
                 "properties": {
                   "nome": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 120
                   },
                   "email": {
                     "type": "string",
-                    "format": "email"
+                    "format": "email",
+                    "maxLength": 250
                   },
-                  "telefone": {
+                  "senha": {
                     "type": "string",
-                    "format": "utc-millisec"
-                  },
-                  "cidade": {
-                    "type": "string"
+                    "minLength": 8
                   }
+                },
+                "example": {
+                  "nome": "Novo Usuário",
+                  "email": "novo.usuario@notacerta.com",
+                  "senha": "Senha123"
                 }
-              },
-              "example": {
-                "nome": "Teste3",
-                "email": "teste3@email.com",
-                "telefone": "11952254322",
-                "cidade": "Bahia"
               }
             }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuário cadastrado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
           }
         }
       }
     },
-    "/alunos/17": {
-      "put": {
-        "summary": "Atualizar Alunos",
-        "responses": {},
+    "/auth/login": {
+      "post": {
+        "summary": "Autenticar usuário",
+        "description": "Rota pública. Retorna accessToken para uso como Bearer.",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
+                "required": [
+                  "email",
+                  "senha"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "senha": {
+                    "type": "string"
+                  }
+                },
+                "example": {
+                  "email": "admin@notacerta.com",
+                  "senha": "SENHA_DE_DEMO"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login realizado; resposta contém accessToken, tokenType, expiresAt e dados do usuário"
+          },
+          "401": {
+            "description": "Credenciais inválidas ou usuário inativo"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Consultar usuário autenticado",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados do usuário autenticado"
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado"
+          }
+        }
+      }
+    },
+    "/auth/senha": {
+      "patch": {
+        "summary": "Alterar senha do usuário autenticado",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "senhaAtual",
+                  "novaSenha"
+                ],
+                "properties": {
+                  "senhaAtual": {
+                    "type": "string"
+                  },
+                  "novaSenha": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                },
+                "example": {
+                  "senhaAtual": "SenhaAtual123",
+                  "novaSenha": "NovaSenha123"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Senha alterada com sucesso"
+          },
+          "400": {
+            "description": "Senha atual incorreta ou nova senha inválida"
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado"
+          }
+        }
+      }
+    },
+    "/alunos": {
+      "get": {
+        "summary": "Listar alunos",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cidade",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de alunos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          }
+        }
+      },
+      "post": {
+        "summary": "Adicionar aluno",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nome",
+                  "email",
+                  "telefone",
+                  "cidade"
+                ],
                 "properties": {
                   "nome": {
                     "type": "string"
@@ -83,8 +258,107 @@
                     "format": "email"
                   },
                   "telefone": {
+                    "type": "string"
+                  },
+                  "cidade": {
+                    "type": "string"
+                  }
+                },
+                "example": {
+                  "nome": "Aluno de Teste",
+                  "email": "aluno.teste@notacerta.com",
+                  "telefone": "11999998888",
+                  "cidade": "São Paulo"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Aluno criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          }
+        }
+      }
+    },
+    "/alunos/{id}": {
+      "get": {
+        "summary": "Buscar aluno por ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aluno encontrado"
+          },
+          "404": {
+            "description": "Aluno não encontrado"
+          },
+          "401": {
+            "description": "Não autenticado"
+          }
+        }
+      },
+      "put": {
+        "summary": "Atualizar aluno",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nome",
+                  "email",
+                  "telefone",
+                  "cidade",
+                  "ativo"
+                ],
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "email": {
                     "type": "string",
-                    "format": "utc-millisec"
+                    "format": "email"
+                  },
+                  "telefone": {
+                    "type": "string"
                   },
                   "cidade": {
                     "type": "string"
@@ -93,184 +367,484 @@
                     "type": "boolean"
                   }
                 }
-              },
-              "example": {
-                "nome": "Teste1",
-                "email": "teste1@email.com",
-                "telefone": "11987254322",
-                "cidade": "Goiás",
-                "ativo": false
               }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aluno atualizado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          }
+        }
+      }
+    },
+    "/cursos": {
+      "get": {
+        "summary": "Listar cursos",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "instrumento",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "VIOLAO",
+                "PIANO",
+                "CANTO",
+                "BATERIA"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de cursos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          }
+        }
+      },
+      "post": {
+        "summary": "Adicionar curso",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "codigo",
+                  "nome",
+                  "instrumento",
+                  "precoPadrao"
+                ],
+                "properties": {
+                  "codigo": {
+                    "type": "string"
+                  },
+                  "nome": {
+                    "type": "string"
+                  },
+                  "instrumento": {
+                    "type": "string",
+                    "enum": [
+                      "VIOLAO",
+                      "PIANO",
+                      "CANTO",
+                      "BATERIA"
+                    ]
+                  },
+                  "precoPadrao": {
+                    "type": "number"
+                  }
+                },
+                "example": {
+                  "codigo": "VIO007",
+                  "nome": "Violão Básico",
+                  "instrumento": "VIOLAO",
+                  "precoPadrao": 189.0
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Curso criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          }
+        }
+      }
+    },
+    "/cursos/{id}": {
+      "get": {
+        "summary": "Buscar curso por ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Curso encontrado"
+          },
+          "404": {
+            "description": "Curso não encontrado"
+          },
+          "401": {
+            "description": "Não autenticado"
+          }
+        }
+      },
+      "put": {
+        "summary": "Atualizar curso",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "codigo",
+                  "nome",
+                  "instrumento",
+                  "precoPadrao",
+                  "ativo"
+                ],
+                "properties": {
+                  "codigo": {
+                    "type": "string"
+                  },
+                  "nome": {
+                    "type": "string"
+                  },
+                  "instrumento": {
+                    "type": "string",
+                    "enum": [
+                      "VIOLAO",
+                      "PIANO",
+                      "CANTO",
+                      "BATERIA"
+                    ]
+                  },
+                  "precoPadrao": {
+                    "type": "number"
+                  },
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Curso atualizado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
           }
         }
       }
     },
     "/aulas": {
       "get": {
-        "summary": "Listar Aulas",
+        "summary": "Listar aulas",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AGENDADA",
+                "REALIZADA",
+                "CANCELADA"
+              ]
+            }
+          },
+          {
+            "name": "modalidade",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PRESENCIAL",
+                "ONLINE"
+              ]
+            }
+          },
+          {
+            "name": "alunoId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursoId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "dataInicio",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "dataFim",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
           {
             "name": "page",
             "in": "query",
             "schema": {
-              "type": "integer"
-            },
-            "example": 0
+              "type": "integer",
+              "default": 0
+            }
           },
           {
             "name": "size",
             "in": "query",
             "schema": {
-              "type": "integer"
-            },
-            "example": 500
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
           }
         ],
-        "responses": {},
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": "\r\n"
-            }
+        "responses": {
+          "200": {
+            "description": "Página de aulas"
+          },
+          "401": {
+            "description": "Não autenticado"
           }
         }
       },
       "post": {
-        "summary": "Adicionar Aulas",
-        "responses": {},
+        "summary": "Adicionar aula",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
+                "required": [
+                  "alunoId",
+                  "cursoId",
+                  "dataHora",
+                  "modalidade",
+                  "valor"
+                ],
                 "properties": {
-                  "aluno": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      }
-                    }
+                  "alunoId": {
+                    "type": "integer"
                   },
-                  "curso": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      }
-                    }
+                  "cursoId": {
+                    "type": "integer"
                   },
                   "dataHora": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "date-time"
                   },
                   "modalidade": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "PRESENCIAL",
+                      "ONLINE"
+                    ]
                   },
                   "valor": {
-                    "type": "integer"
+                    "type": "number"
                   }
+                },
+                "example": {
+                  "alunoId": 1,
+                  "cursoId": 1,
+                  "dataHora": "2026-12-22T14:00:00",
+                  "modalidade": "PRESENCIAL",
+                  "valor": 120.0
                 }
-              },
-              "example": {
-                "aluno": {
-                  "id": 8
-                },
-                "curso": {
-                  "id": 2
-                },
-                "dataHora": "2026-11-23T14:00:00",
-                "modalidade": "PRESENCIAL",
-                "valor": 120
               }
             }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Aula criada"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
           }
         }
       }
     },
-    "/": {
+    "/aulas/{id}": {
       "get": {
-        "summary": "Atualizar Aulas",
-        "responses": {}
-      }
-    },
-    "/cursos": {
-      "get": {
-        "summary": "Listar Cursos",
-        "responses": {}
-      },
-      "post": {
-        "summary": "Adicionar Cursos",
-        "responses": {},
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "codigo": {
-                    "type": "string"
-                  },
-                  "nome": {
-                    "type": "string"
-                  },
-                  "instrumento": {
-                    "type": "string"
-                  },
-                  "precoPadrao": {
-                    "type": "integer"
-                  }
-                }
-              },
-              "example": {
-                "codigo": "VIO007",
-                "nome": "Violão Básico",
-                "instrumento": "VIOLAO",
-                "precoPadrao": 189
-              }
+        "summary": "Buscar aula por ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
             }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aula encontrada"
+          },
+          "404": {
+            "description": "Aula não encontrada"
+          },
+          "401": {
+            "description": "Não autenticado"
           }
         }
       }
     },
-    "/cursos/2": {
-      "put": {
-        "summary": "Atualizar Cursos",
-        "responses": {},
+    "/aulas/{id}/status": {
+      "patch": {
+        "summary": "Atualizar status da aula",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
+                "required": [
+                  "status"
+                ],
                 "properties": {
-                  "codigo": {
-                    "type": "string"
-                  },
-                  "nome": {
-                    "type": "string"
-                  },
-                  "instrumento": {
-                    "type": "string"
-                  },
-                  "precoPadrao": {
-                    "type": "integer"
-                  },
-                  "ativo": {
-                    "type": "boolean"
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "AGENDADA",
+                      "REALIZADA",
+                      "CANCELADA"
+                    ]
                   }
+                },
+                "example": {
+                  "status": "REALIZADA"
                 }
-              },
-              "example": {
-                "codigo": "BAO001",
-                "nome": "Bateria Intermediário",
-                "instrumento": "BATERIA",
-                "precoPadrao": 280,
-                "ativo": false
               }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status atualizado"
+          },
+          "400": {
+            "description": "Status inválido"
+          },
+          "401": {
+            "description": "Não autenticado"
           }
         }
       }

@@ -1,27 +1,12 @@
 $kind: http-request
-url: http://localhost:8080/aulas
+name: Adicionar Aulas
+url: '{{baseUrl}}/aulas'
 method: POST
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
 body:
   type: json
-  content: "{\r
-
-    \  \"aluno\": {\r
-
-    \    \"id\": 8\r
-
-    \  },\r
-
-    \  \"curso\": {\r
-
-    \    \"id\": 2\r
-
-    \  },\r
-
-    \  \"dataHora\": \"2026-11-23T14:00:00\",\r
-
-    \  \"modalidade\": \"PRESENCIAL\",\r
-
-    \  \"valor\": 120.00\r
-
-    }"
+  content: "{\n  \"alunoId\": 1,\n  \"cursoId\": 1,\n  \"dataHora\": \"2026-12-22T14:00:00\",\n  \"modalidade\": \"PRESENCIAL\",\n  \"valor\": 120.0\n}"
 order: 4000

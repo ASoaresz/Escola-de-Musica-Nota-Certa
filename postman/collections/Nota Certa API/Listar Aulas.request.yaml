@@ -1,10 +1,12 @@
 $kind: http-request
-url: http://localhost:8080/aulas?page=0&size=500
+name: Listar Aulas
+url: '{{baseUrl}}/aulas?page=0&size=20'
 method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
 queryParams:
-  page: "0"
-  size: "500"
-body:
-  type: json
-  content: "\r\n"
+  page: '0'
+  size: '20'
 order: 3000

@@ -1,0 +1,9 @@
+$kind: http-request
+name: Buscar Aluno por ID
+url: '{{baseUrl}}/alunos/{{alunoId}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+order: 1500

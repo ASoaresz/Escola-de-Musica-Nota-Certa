@@ -10,7 +10,6 @@ VALUES
     ('Gabriel Martins', 'gabriel.martins@exemplo.com', '21912345678', 'Rio de Janeiro', CURRENT_TIMESTAMP, TRUE)
     ON CONFLICT (email) DO NOTHING;
 
-
 INSERT INTO cursos (codigo, nome_curso, instrumento, preco_padrao, ativo)
 VALUES
     ('VIO-01', 'Violao iniciante', 'VIOLAO', 100.00, TRUE),
@@ -20,8 +19,6 @@ VALUES
     ('BAT-01', 'Bateria iniciante', 'BATERIA', 160.00, TRUE),
     ('PIA-02', 'Piano avancado', 'PIANO', 180.00, FALSE)
     ON CONFLICT (codigo) DO NOTHING;
-
-
 WITH aulas_demo (email_aluno, codigo_curso, data_hora, modalidade, valor_aula, status) AS (
     VALUES
         ('julia.nogueira@exemplo.com', 'VIO-01', TIMESTAMP '2026-09-01 09:00:00', 'PRESENCIAL', 100.00, 'REALIZADA'),
@@ -58,6 +55,7 @@ WITH aulas_demo (email_aluno, codigo_curso, data_hora, modalidade, valor_aula, s
         ('julia.nogueira@exemplo.com', 'VIO-01', TIMESTAMP '2026-11-05 09:00:00', 'PRESENCIAL', 100.00, 'AGENDADA'),
         ('pedro.almeida@exemplo.com', 'PIA-01', TIMESTAMP '2026-11-10 10:00:00', 'ONLINE', 150.00, 'AGENDADA')
 )
+
 INSERT INTO aulas (aluno_id, curso_id, data_hora, modalidade, valor_aula, status)
 SELECT
     a.id,
@@ -81,3 +79,21 @@ WHERE a.ativo = TRUE
       AND existente.valor_aula = d.valor_aula
       AND existente.status = d.status
 );
+
+INSERT INTO usuarios (nome, email, senha, data_cadastro, ativo)
+VALUES
+    (
+        'Administrador',
+        'admin@notacerta.com',
+        '$2a$10$R7eKR7g22QegAz2Bgh0Pp.3CIU0J4PKYK4oxjFJzRiA3N3C7H/ARa',
+        CURRENT_TIMESTAMP,
+        TRUE
+    ),
+    (
+        'Usuário Inativo',
+        'inativo@notacerta.com',
+        '$2a$10$99Y3TfUmOSWKWgj96sj5.eOVbsNau6xWd6r/2zgCgMeXPaegFkFkK',
+        CURRENT_TIMESTAMP,
+        FALSE
+    )
+    ON CONFLICT (email) DO NOTHING;

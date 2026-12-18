@@ -21,28 +21,32 @@ regras de negócio para garantir a integridade dos dados.
 -   Docker e Docker Compose
 -   JUnit 5
 -   Mockito
+-   Spring Security
+-   JJWT (Java JWT)
+-   BCrypt
 
 ## ARQUITETURA DO PROJETO
 
-O projeto utiliza arquitetura em camadas, separando as responsabilidades
-para facilitar a manutenção, organização e evolução da aplicação.
+O projeto utiliza arquitetura em camadas, separando responsabilidades
+para facilitar a manutenção e evolução da aplicação.
 
-``` 
-src/main/java
-└── com.escola_musica.nota_certa
-    ├── controller
-    ├── dto
-    │   ├── filter
-    │   ├── request
-    │   └── response
-    ├── exception
-    ├── validation
-    ├── config
-    ├── entity
-    ├── enums
-    ├── repository
-    │   └── specification
-    └── service
+```text
+src/main/java/
+└── com/escola_musica/nota_certa/
+    ├── controller/
+    ├── dto/
+    │   ├── filter/
+    │   ├── request/
+    │   └── response/
+    ├── exception/
+    ├── validation/
+    ├── config/
+    ├── entity/
+    ├── enums/
+    ├── repository/
+    │   └── specification/
+    ├── security/
+    └── service/
 ```
 
 ### Responsabilidades
@@ -91,6 +95,19 @@ src/main/java
     -   Curso.
     -   Período.
 
+### AUTENTICAÇÃO E SEGURANÇA
+
+- Cadastro de usuários.
+- Login com e-mail e senha.
+- Autenticação utilizando JWT.
+- Validação da assinatura e expiração dos tokens.
+- Proteção dos endpoints com Spring Security.
+- Criptografia de senhas utilizando BCrypt.
+- Consulta dos dados do usuário autenticado.
+- Alteração de senha mediante confirmação da senha atual.
+- Bloqueio de autenticação para usuários inativos.
+- Rejeição de tokens de usuários desativados.
+
 ## MODELO DE DADOS
 
 O relacionamento entre as entidades é estruturado da seguinte forma:
@@ -137,34 +154,43 @@ posteriormente.
 
 ## ENDPOINTS
 
-A API disponibiliza os seguintes endpoints:
+Todos os endpoints da API exigem autenticação, exceto `/auth/registro` e `/auth/login`.
 
 ### ALUNOS
 
-  Método   Endpoint         Descrição
-  -------- ---------------- ------------------------
-  POST     `/alunos`        Cadastrar aluno
-  GET      `/alunos`        Listar alunos
-  GET      `/alunos/{id}`   Consultar aluno por ID
-  PUT      `/alunos/{id}`   Atualizar aluno
+| Método | Endpoint | Descrição |
+|---|---|---|
+| POST | `/alunos` | Cadastrar aluno |
+| GET | `/alunos` | Listar alunos |
+| GET | `/alunos/{id}` | Consultar aluno por ID |
+| PUT | `/alunos/{id}` | Atualizar aluno |
 
 ### CURSOS
 
-  Método   Endpoint         Descrição
-  -------- ---------------- ------------------------
-  POST     `/cursos`        Cadastrar curso
-  GET      `/cursos`        Listar cursos
-  GET      `/cursos/{id}`   Consultar curso por ID
-  PUT      `/cursos/{id}`   Atualizar curso
+| Método | Endpoint | Descrição |
+|---|---|---|
+| POST | `/cursos` | Cadastrar curso |
+| GET | `/cursos` | Listar cursos |
+| GET | `/cursos/{id}` | Consultar curso por ID |
+| PUT | `/cursos/{id}` | Atualizar curso |
 
 ### AULAS
 
-  Método   Endpoint               Descrição
-  -------- ---------------------- --------------------------
-  POST     `/aulas`               Agendar aula
-  GET      `/aulas`               Listar aulas
-  GET      `/aulas/{id}`          Consultar aula por ID
-  PATCH    `/aulas/{id}/status`   Atualizar status da aula
+| Método | Endpoint | Descrição |
+|---|---|---|
+| POST | `/aulas` | Agendar aula |
+| GET | `/aulas` | Listar aulas |
+| GET | `/aulas/{id}` | Consultar aula por ID |
+| PATCH | `/aulas/{id}/status` | Atualizar status da aula |
+
+### AUTENTICAÇÃO
+
+| Método | Endpoint | Descrição | Acesso |
+|---|---|---|---|
+| POST | `/auth/registro` | Cadastrar usuário | Público |
+| POST | `/auth/login` | Autenticar usuário | Público |
+| GET | `/auth/me` | Consultar usuário autenticado | Autenticado |
+| PATCH | `/auth/senha` | Alterar senha | Autenticado |
 
 ## PAGINAÇÃO
 
@@ -220,33 +246,34 @@ necessidade da consulta.
 
 ## EXEMPLO DE USO
 
-### Criar Aluno
+### Criar aluno
 
 **Requisição:**
 
-``` 
+```http
 POST /alunos
 Content-Type: application/json
+Authorization: Bearer SEU_TOKEN
 ```
 
 **Corpo da requisição:**
 
-``` 
+```json
 {
-  "nome": "Amanda Silva",
-  "email": "amanda@email.com",
+  "nome": "Alex Silva",
+  "email": "alex@email.com",
   "telefone": "11999999999",
   "cidade": "São Paulo"
 }
 ```
 
-**Resposta:**
+**Exemplo de resposta:**
 
-``` 
+```json
 {
   "id": 1,
-  "nome": "Amanda Silva",
-  "email": "amanda@email.com",
+  "nome": "Alex Silva",
+  "email": "alex@email.com",
   "telefone": "11999999999",
   "cidade": "São Paulo",
   "ativo": true
@@ -270,117 +297,152 @@ A aplicação utiliza PostgreSQL 15 como banco de dados relacional.
 
 ### Configurações
 
-  Configuração               Valor
-  -------------------------- -----------------
-  Banco de dados             `escola-musica`
-  Usuário                    `postgres`
-  Senha                      `postgres`
-  Porta externa PostgreSQL   `5433`
-  Porta interna PostgreSQL   `5432`
-  Porta da API               `8080`
+| Configuração | Valor |
+|---|---|
+| Banco de dados | `escola-musica` |
+| Usuário | `postgres` |
+| Senha de desenvolvimento | `postgres` |
+| Porta externa PostgreSQL | `5433` |
+| Porta interna PostgreSQL | `5432` |
+| Porta da API | `8080` |
 
-As configurações são definidas no arquivo `docker-compose.yml` e no
-`application.properties`.
+As configurações são definidas em `docker-compose.yml` e `application.properties`.
+A API utiliza a porta interna `5432` na rede Docker; o acesso externo ao banco ocorre pela porta `5433`.
 
-A API utiliza a porta interna 5432 para comunicação com o PostgreSQL
-dentro da rede Docker, enquanto o acesso externo ao banco é realizado
-pela porta 5433.
+## AUTENTICAÇÃO JWT
+
+A API utiliza JSON Web Token (JWT) para autenticação e autorização
+das requisições.
+
+Após realizar login com credenciais válidas, o usuário recebe um
+token de acesso que deverá ser enviado nas requisições protegidas.
+
+### Configuração da chave
+
+A chave utilizada para assinatura dos tokens é definida através
+da variável de ambiente `JWT_SECRET`.
+
+Essa variável deve conter uma chave segura, codificada em Base64,
+com tamanho mínimo de 256 bits.
+
+A chave não deve ser armazenada diretamente no código-fonte
+ou compartilhada no repositório.
+
+### Expiração do token
+
+O tempo de expiração do token JWT é configurado pela variável de ambiente `JWT_EXPIRATION`,
+cujo valor é informado em milissegundos.
+
+Por padrão, a duração é de 2 horas (7.200.000 milissegundos).
+
+Para alterar o tempo de expiração no Windows PowerShell, defina a variável antes de iniciar a aplicação:
+
+```powershell
+$env:JWT_EXPIRATION = "3600000"
+```
+
+Tokens inválidos, expirados ou associados a usuários inativos
+não permitem acesso aos endpoints protegidos.
+
+### Utilização do token
+
+Após realizar login, copie o valor de `accessToken` retornado
+pela API.
+
+Nas requisições autenticadas, envie o cabeçalho:
+
+Authorization: Bearer SEU_TOKEN
 
 ## EXECUTANDO COM DOCKER
 
-Os comandos abaixo devem ser executados na pasta `nota-certa-api`, que
-fica dentro da pasta clonada do repositório.
+Execute os comandos na raiz do repositório clonado, no diretório que contém o arquivo docker-compose.yml.
 
 ### 1. Clonar o repositório
 
-``` 
+```bash
 git clone https://github.com/ASoaresz/Escola-de-Musica-Nota-Certa.git
-```
-
-### 2. Entrar na pasta do repositório
-
-``` 
 cd Escola-de-Musica-Nota-Certa
 ```
 
+### 2. Configurar a chave JWT
+
+A API utiliza a variável de ambiente JWT_SECRET para assinar e validar os tokens JWT.
+
+No arquivo docker-compose.yml, essa variável é obrigatória e está configurada da seguinte forma:
+
+JWT_SECRET: ${JWT_SECRET:?JWT_SECRET não definida}
+Caso a variável não esteja definida ou esteja vazia, o Docker Compose impedirá a inicialização dos containers.
+
+Para configurar a chave no Windows, execute no PowerShell:
+
+```powershell
+$env:JWT_SECRET = "SUA_CHAVE_BASE64_SEGURA"
+```
+Substitua o valor de exemplo por uma chave aleatória, codificada em Base64, com pelo menos 256 bits.
+
+A chave não deve ser armazenada diretamente no código-fonte nem compartilhada no repositório.
+
+Após configurar a variável, execute os comandos Docker no mesmo terminal.
+
 ### 3. Criar o volume persistente
 
-O projeto utiliza um volume Docker externo chamado
-`recursos_postgres_data`.
+O projeto utiliza o volume Docker externo `recursos_postgres_data`:
 
-Criar o volume antes de iniciar os containers:
-
-``` 
+```bash
 docker volume create recursos_postgres_data
 ```
 
-### 4. Subir os containers
+### 4. Subir e verificar os containers
 
-``` 
+```bash
 docker compose up -d --build
-```
-
-### 5. Verificar os containers
-
-``` 
 docker compose ps
 ```
 
-### 6. Consultar os logs da API
+### 5. Consultar os logs
 
-``` 
+```bash
 docker compose logs -f api
 ```
 
-Após a inicialização, a API estará disponível em:
-
-``` 
-http://localhost:8080
-```
-
-A aplicação e o PostgreSQL serão iniciados automaticamente através do
-Docker Compose.
+Após a inicialização, a API estará disponível em `http://localhost:8080`.
 
 ## EXECUTANDO LOCALMENTE
 
-Para executar a aplicação fora do Docker, é necessário possuir uma
-instância PostgreSQL disponível na porta 5433, com as credenciais
-configuradas no projeto.
+Para executar a aplicação fora do Docker, disponibilize uma instância PostgreSQL na porta `5433` com as credenciais configuradas no projeto.
 
-### 1. Criar o banco de dados
+### 1. Criar o banco
 
-``` 
+```sql
 CREATE DATABASE "escola-musica";
 ```
 
-### 2. Configurar as credenciais
+### 2. Configurar o banco
 
 No arquivo `application.properties`:
 
-``` 
+```properties
 spring.datasource.url=jdbc:postgresql://localhost:5433/escola-musica
 spring.datasource.username=postgres
 spring.datasource.password=postgres
 ```
 
+Defina também a variável de ambiente `JWT_SECRET` antes de iniciar a API.
+
 ### 3. Executar a aplicação
 
-Na raiz da pasta `nota-certa-api`, executar:
+Na raiz do repositório, no Windows:
 
-``` 
-mvn spring-boot:run
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
-A API estará disponível em:
-
-``` 
-http://localhost:8080
-```
+A API estará disponível em `http://localhost:8080`.
 
 ## CARGA INICIAL DE DADOS
 
 O projeto inclui o arquivo `data.sql`, localizado em
-`src/main/resources/data.sql`, responsável pela carga inicial de dados
+``src/main/resources/data.sql``, responsável pela carga inicial de dados
 de alunos, cursos e aulas.
 
 O script contém registros de exemplo com diferentes situações,
@@ -401,6 +463,14 @@ spring.sql.init.mode=always
 O script utiliza verificações para evitar a inserção de registros
 duplicados.
 
+
+### Usuários de demonstração
+
+| Usuário | E-mail | Situação | Senha |
+|---|---|---|---|
+| Administrador | `admin@notacerta.com` | Ativo | !ROa%BeSdFpYV7HH_6vG |
+| Usuário inativo | `inativo@notacerta.com` | Inativo | SgKFl4PLv$GwEtvfQP#o |
+
 ## TESTES
 
 Foram implementados testes unitários utilizando:
@@ -416,21 +486,29 @@ Foram implementados testes unitários utilizando:
 
 ### Cenários cobertos
 
--   Criação de registros.
--   Atualizações.
--   Consultas.
--   Regras de negócio.
--   Validações.
--   Conflitos de agendamento.
--   Alteração de status.
--   Entidades inexistentes.
+- Criação de registros.
+- Atualizações.
+- Consultas.
+- Regras de negócio.
+- Validações.
+- Conflitos de agendamento.
+- Alteração de status.
+- Entidades inexistentes.
+- Geração e validação de JWT.
+- Rejeição de tokens inválidos e expirados.
+- Autenticação com credenciais válidas e inválidas.
+- Bloqueio de usuários inativos.
+- Proteção dos endpoints.
+- Consulta do usuário autenticado.
+- Alteração de senha.
+- Rejeição de tokens após desativação do usuário.
 
 ### Executar os testes
 
-Na raiz da pasta `nota-certa-api`, executar:
+Na raiz do repositório, executar:
 
 ``` 
-mvn test
+.\mvnw.cmd test
 ```
 
 ## DECISÕES TÉCNICAS
@@ -446,6 +524,9 @@ As principais decisões técnicas adotadas no desenvolvimento foram:
 -   Docker Compose para orquestração da API e do banco de dados.
 -   PostgreSQL como banco de dados relacional.
 -   JUnit e Mockito para testes unitários.
+-   Spring Security para autenticação e proteção dos endpoints.
+-   JJWT para geração, assinatura e validação dos tokens JWT.
+-   BCrypt para armazenamento seguro das senhas.
 
 ## PERSISTÊNCIA DOS DADOS
 
@@ -464,13 +545,14 @@ removido.
 
 ## CÓDIGOS HTTP
 
-  Código   Descrição
-  -------- --------------------------------
-  200      Operação realizada com sucesso
-  201      Recurso criado com sucesso
-  400      Dados inválidos
-  404      Recurso não encontrado
-  409      Conflito com regra de negócio
+| Código | Descrição |
+|---|---|
+| 200 | Operação realizada com sucesso |
+| 201 | Recurso criado com sucesso |
+| 400 | Dados inválidos |
+| 401 | Não autenticado ou credenciais inválidas |
+| 404 | Recurso não encontrado |
+| 409 | Conflito com regra de negócio |
 
 ## AUTORIA
 

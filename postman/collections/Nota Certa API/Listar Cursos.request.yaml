@@ -1,4 +1,12 @@
 $kind: http-request
-url: http://localhost:8080/cursos
+name: Listar Cursos
+url: '{{baseUrl}}/cursos?page=0&size=20'
 method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+queryParams:
+  page: '0'
+  size: '20'
 order: 5000

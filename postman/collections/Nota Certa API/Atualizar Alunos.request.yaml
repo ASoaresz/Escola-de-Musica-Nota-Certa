@@ -1,19 +1,12 @@
 $kind: http-request
-url: http://localhost:8080/alunos/17
+name: Atualizar Alunos
+url: '{{baseUrl}}/alunos/{{alunoId}}'
 method: PUT
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
 body:
   type: json
-  content: "{\r
-
-    \  \"nome\": \"Teste1\",\r
-
-    \  \"email\": \"teste1@email.com\",\r
-
-    \  \"telefone\": \"11987254322\",\r
-
-    \  \"cidade\": \"Goiás\",\r
-
-    \  \"ativo\": false\r
-
-    }"
+  content: "{\n  \"nome\": \"Aluno de Teste Atualizado\",\n  \"email\": \"aluno.teste@notacerta.com\",\n  \"telefone\": \"11999998888\",\n  \"cidade\": \"São Paulo\",\n  \"ativo\": true\n}"
 order: 2373

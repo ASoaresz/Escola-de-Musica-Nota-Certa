@@ -29,6 +29,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/escola-musica
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET não definida}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-7200000}
     ports:
       - "8080:8080"
 
